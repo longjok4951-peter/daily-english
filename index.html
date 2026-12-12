@@ -1,1 +1,737 @@
 # daily-english
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <title>Daily News English Routine</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #3b82f6;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --danger: #dc2626;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.6; padding-bottom: 80px;
+    }
+    header {
+      background: var(--primary); color: #fff; padding: 14px 16px;
+      display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+    header h1 { font-size: 1.05rem; margin: 0; font-weight: 700; }
+    .icon-btn {
+      background: rgba(255,255,255,0.18); border: none; color: #fff;
+      padding: 6px 10px; border-radius: 8px; font-size: 0.85rem; cursor: pointer;
+    }
+    .container { max-width: 640px; margin: 0 auto; padding: 12px; }
+    
+    /* Step Navigation Tabs */
+    .steps-nav {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      margin-bottom: 14px; background: #e2e8f0; padding: 4px; border-radius: 12px;
+    }
+    .step-tab {
+      border: none; background: transparent; padding: 8px 4px; border-radius: 9px;
+      font-size: 0.78rem; font-weight: 600; color: var(--muted); cursor: pointer;
+      transition: all 0.2s;
+    }
+    .step-tab.active {
+      background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .card {
+      background: var(--card); border-radius: 14px; padding: 16px;
+      margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+      border: 1px solid var(--border);
+    }
+    .card-title {
+      font-size: 0.95rem; font-weight: 700; margin: 0 0 10px 0;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .btn {
+      background: var(--primary-light); color: #fff; border: none;
+      padding: 10px 14px; border-radius: 10px; font-size: 0.9rem; font-weight: 600;
+      cursor: pointer; width: 100%; display: inline-flex; justify-content: center; align-items: center; gap: 6px;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-outline {
+      background: #fff; color: var(--primary); border: 1.5px solid var(--primary-light);
+    }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; width: auto; border-radius: 8px; }
+    .btn-success { background: var(--success); }
+    .btn-danger { background: var(--danger); }
+
+    select, input[type="text"], input[type="password"] {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 0.9rem; margin-bottom: 10px; background: #fff;
+    }
+
+    /* News List */
+    .news-item {
+      padding: 12px; border: 1px solid var(--border); border-radius: 10px;
+      margin-bottom: 8px; cursor: pointer; transition: background 0.15s;
+    }
+    .news-item:hover, .news-item.selected { border-color: var(--primary-light); background: #eff6ff; }
+    .news-item h4 { margin: 0 0 4px 0; font-size: 0.92rem; }
+    .news-item p { margin: 0; font-size: 0.8rem; color: var(--muted); }
+
+    /* Article & Sentence Blocks */
+    .sentence-box {
+      padding: 12px; border-radius: 10px; background: #f8fafc;
+      border: 1px solid var(--border); margin-bottom: 10px;
+    }
+    .sentence-en { font-size: 1rem; font-weight: 500; margin: 0 0 6px 0; color: #0f172a; }
+    .sentence-ko { font-size: 0.86rem; color: #475569; margin: 0 0 8px 0; }
+    .sentence-note { font-size: 0.8rem; color: #1d4ed8; background: #dbeafe; padding: 4px 8px; border-radius: 6px; margin-bottom: 8px; }
+    .controls-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+    /* Vocab Cards */
+    .vocab-item {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      padding: 10px 0; border-bottom: 1px solid var(--border);
+    }
+    .vocab-item:last-child { border-bottom: none; }
+    .vocab-word { font-weight: 700; color: var(--primary); font-size: 0.98rem; }
+    .vocab-meaning { font-size: 0.86rem; color: var(--text); }
+    .vocab-ex { font-size: 0.8rem; color: var(--muted); font-style: italic; margin-top: 2px; }
+
+    /* Speaking Feedback */
+    .speech-result {
+      margin-top: 8px; padding: 10px; border-radius: 8px; background: #fff;
+      border: 1px dashed #94a3b8; font-size: 0.88rem;
+    }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 0.75rem; font-weight: 700; background: #dbeafe; color: #1e40af;
+    }
+    .hidden { display: none !important; }
+    .loader { text-align: center; padding: 20px; color: var(--primary); font-weight: 600; font-size: 0.9rem; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.5);
+      display: flex; justify-content: center; align-items: center; z-index: 200; padding: 16px;
+    }
+    .modal {
+      background: #fff; border-radius: 16px; width: 100%; max-width: 480px;
+      padding: 20px; max-height: 85vh; overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>📰 Daily News English</h1>
+  <div style="display:flex; gap:6px;">
+    <button class="icon-btn" onclick="openVocabModal()">📚 단어장 (<span id="savedCount">0</span>)</button>
+    <button class="icon-btn" onclick="openSettings()">⚙️ API 설정</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- 4단계 루틴 내비게이션 -->
+  <div class="steps-nav">
+    <button class="step-tab active" id="tab-1" onclick="goStep(1)">1. 뉴스 선택</button>
+    <button class="step-tab" id="tab-2" onclick="goStep(2)">2. 분석·단어</button>
+    <button class="step-tab" id="tab-3" onclick="goStep(3)">3. 듣기 훈련</button>
+    <button class="step-tab" id="tab-4" onclick="goStep(4)">4. 말하기</button>
+  </div>
+
+  <!-- STEP 1: 뉴스 선택 및 쉬운 영어 변환 -->
+  <section id="step-1">
+    <div class="card">
+      <div class="card-title">
+        <span>실시간 영문 뉴스 가져오기</span>
+        <span class="badge">약 3~5분</span>
+      </div>
+      <div style="display:flex; gap:8px; margin-bottom:10px;">
+        <select id="categorySelect" style="margin-bottom:0;">
+          <option value="technology">기술 (Technology)</option>
+          <option value="business">비즈니스 (Business)</option>
+          <option value="science">과학 (Science)</option>
+          <option value="world">세계 (World)</option>
+          <option value="health">건강 (Health)</option>
+        </select>
+        <button class="btn btn-sm" style="white-space:nowrap;" onclick="fetchNews()">뉴스 검색</button>
+      </div>
+      <button class="btn btn-outline btn-sm" style="width:100%; margin-bottom:10px;" onclick="loadSampleNews()">
+        ✨ API 키 없이 샘플 기사로 바로 테스트하기
+      </button>
+
+      <div id="newsLoading" class="loader hidden">최신 뉴스를 불러오는 중...</div>
+      <div id="newsList"></div>
+    </div>
+
+    <div class="card" id="selectedArticleCard" class="hidden">
+      <div class="card-title">선택된 원문 미리보기</div>
+      <h4 id="rawTitle" style="margin:0 0 8px 0; font-size:0.95rem;"></h4>
+      <p id="rawDesc" style="font-size:0.85rem; color:#475569; margin:0 0 12px 0;"></p>
+      <button class="btn" id="analyzeBtn" onclick="analyzeWithAI()">
+        🤖 쉬운 영어로 변환 & AI 학습세트 생성 →
+      </button>
+      <div id="aiLoading" class="loader hidden">Gemini AI가 기사를 쉽게 다듬고 단어와 해석을 분석 중입니다...</div>
+    </div>
+  </section>
+
+  <!-- STEP 2: AI 분석 & 핵심 단어장 -->
+  <section id="step-2" class="hidden">
+    <div class="card">
+      <div class="card-title">
+        <span id="easyTitle">오늘의 쉬운 뉴스</span>
+        <span class="badge">약 5~7분</span>
+      </div>
+      <p style="font-size:0.82rem; color:var(--muted); margin-top:0;">
+        문장을 읽으며 한국어 해석과 핵심 표현을 확인하세요.
+      </p>
+      <div id="analyzedSentences"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>오늘의 핵심 단어 (자동 추출)</span>
+        <button class="btn btn-outline btn-sm" onclick="saveAllVocab()">모두 단어장에 저장</button>
+      </div>
+      <div id="vocabList"></div>
+    </div>
+
+    <button class="btn" onclick="goStep(3)">다음: 3단계 듣기 훈련으로 이동 →</button>
+  </section>
+
+  <!-- STEP 3: 집중 듣기 훈련 (TTS) -->
+  <section id="step-3" class="hidden">
+    <div class="card">
+      <div class="card-title">
+        <span>집중 듣기 훈련 (속도 조절 & 쉐도잉)</span>
+        <span class="badge">약 5~8분</span>
+      </div>
+      <p style="font-size:0.82rem; color:var(--muted); margin-top:0;">
+        추천 루틴: 0.8x(구조 파악) → 1.0x(원어민 속도) → 1.2x(빠른 청취) 순으로 들어보세요.
+      </p>
+
+      <div style="display:flex; gap:6px; margin-bottom:12px; align-items:center;">
+        <span style="font-size:0.85rem; font-weight:600;">재생 속도:</span>
+        <button class="btn btn-outline btn-sm speed-btn" data-rate="0.8" onclick="setRate(0.8)">0.8x</button>
+        <button class="btn btn-sm speed-btn" data-rate="1.0" onclick="setRate(1.0)">1.0x</button>
+        <button class="btn btn-outline btn-sm speed-btn" data-rate="1.2" onclick="setRate(1.2)">1.2x</button>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-bottom:14px;">
+        <button class="btn btn-success" onclick="playAllSentences()">▶ 전체 연속 듣기</button>
+        <button class="btn btn-danger" style="width:auto;" onclick="stopSpeech()">■ 정지</button>
+      </div>
+
+      <div style="margin-bottom:10px;">
+        <label style="font-size:0.84rem; display:flex; align-items:center; gap:6px; cursor:pointer;">
+          <input type="checkbox" id="blindModeCheck" onchange="renderListeningList()" />
+          텍스트 가리기 (순수 듣기 테스트 모드)
+        </label>
+      </div>
+
+      <div id="listeningList"></div>
+    </div>
+
+    <button class="btn" onclick="goStep(4)">다음: 4단계 말하기 마무리로 이동 →</button>
+  </section>
+
+  <!-- STEP 4: 말하기 마무리 (STT) -->
+  <section id="step-4" class="hidden">
+    <div class="card">
+      <div class="card-title">
+        <span>말하기 마무리 훈련 (음성 인식 비교)</span>
+        <span class="badge">약 5~10분</span>
+      </div>
+      <p style="font-size:0.82rem; color:var(--muted); margin-top:0;">
+        먼저 원어민 발음을 듣고, <strong>[🎤 따라 말하기]</strong>를 눌러 문장을 읽어보세요.
+      </p>
+      <div id="speakingList"></div>
+    </div>
+
+    <div class="card" style="text-align:center; background:#eff6ff;">
+      <h3 style="margin:0 0 6px 0; color:var(--primary); font-size:1rem;">🎉 오늘의 영어 루틴 완료!</h3>
+      <p style="margin:0; font-size:0.84rem; color:#334155;">
+        오늘 학습한 핵심 단어는 상단 <strong>[📚 단어장]</strong>에서 언제든 복습할 수 있습니다.
+      </p>
+    </div>
+  </section>
+</div>
+
+<!-- API 설정 모달 -->
+<div id="settingsModal" class="modal-backdrop hidden">
+  <div class="modal">
+    <h3 style="margin-top:0;">⚙️ API 키 설정</h3>
+    <p style="font-size:0.82rem; color:var(--muted);">
+      입력하신 키는 외부 서버로 전송되지 않고 현재 스마트폰 브라우저에만 저장됩니다.
+    </p>
+    <label style="font-size:0.85rem; font-weight:600;">1. NewsData.io API Key (실시간 뉴스)</label>
+    <input type="password" id="newsApiKeyInput" placeholder="pub_xxxxxxxxxxxxxxxxxxxx" />
+
+    <label style="font-size:0.85rem; font-weight:600;">2. Google Gemini API Key (AI 쉬운 변환·분석)</label>
+    <input type="password" id="geminiApiKeyInput" placeholder="AIzaSyxxxxxxxxxxxxxxxxxx" />
+
+    <div style="display:flex; gap:8px; margin-top:8px;">
+      <button class="btn" onclick="saveSettings()">저장하기</button>
+      <button class="btn btn-outline" onclick="closeSettings()">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 단어장 모달 -->
+<div id="vocabModal" class="modal-backdrop hidden">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 style="margin:0;">📚 나만의 누적 단어장</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeVocabModal()">닫기</button>
+    </div>
+    <div id="savedVocabContainer"></div>
+  </div>
+</div>
+
+<script>
+  // 상태 관리
+  let currentArticles = [];
+  let selectedArticle = null;
+  let studyData = null; // { title, sentences: [{en, ko, note}], vocab: [{word, meaning, example}] }
+  let speechRate = 1.0;
+  let isPlayingAll = false;
+
+  // 초기화
+  window.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('newsApiKeyInput').value = localStorage.getItem('newsApiKey') || '';
+    document.getElementById('geminiApiKeyInput').value = localStorage.getItem('geminiApiKey') || '';
+    updateSavedVocabCount();
+    loadSampleNews(); // 첫 실행 시 바로 화면을 볼 수 있도록 샘플 로드
+  });
+
+  // 탭 이동
+  function goStep(stepNum) {
+    stopSpeech();
+    if (stepNum > 1 && !studyData) {
+      alert('먼저 1단계에서 기사를 선택하고 [쉬운 영어로 변환]을 진행해 주세요.');
+      return;
+    }
+    for (let i = 1; i <= 4; i++) {
+      document.getElementById(`step-${i}`).classList.toggle('hidden', i !== stepNum);
+      document.getElementById(`tab-${i}`).classList.toggle('active', i === stepNum);
+    }
+    if (stepNum === 3) renderListeningList();
+    if (stepNum === 4) renderSpeakingList();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // API 설정 모달
+  function openSettings() { document.getElementById('settingsModal').classList.remove('hidden'); }
+  function closeSettings() { document.getElementById('settingsModal').classList.add('hidden'); }
+  function saveSettings() {
+    localStorage.setItem('newsApiKey', document.getElementById('newsApiKeyInput').value.trim());
+    localStorage.setItem('geminiApiKey', document.getElementById('geminiApiKeyInput').value.trim());
+    alert('API 키가 저장되었습니다.');
+    closeSettings();
+  }
+
+  // 샘플 뉴스 로드 (API 키 없이도 즉시 테스트 가능)
+  function loadSampleNews() {
+    currentArticles = [
+      {
+        title: "Automakers Accelerate Shift Toward Solid-State Battery Technology",
+        description: "Major automotive manufacturers are investing heavily in next-generation solid-state batteries to improve electric vehicle range, charging speed, and overall safety.",
+        content: "Major automotive manufacturers are investing heavily in next-generation solid-state batteries to improve electric vehicle range, charging speed, and overall safety. Unlike conventional lithium-ion batteries that use liquid electrolytes, solid-state batteries rely on solid materials, reducing fire risks and allowing more compact designs. Industry experts expect commercial production to begin within the next few years."
+      },
+      {
+        title: "AI Tools Help Engineers Reduce Noise in Modern Vehicle Cabins",
+        description: "Acoustic engineers are using artificial intelligence simulations to design quieter exhaust systems and cabin insulation without adding extra weight to vehicles.",
+        content: "Acoustic engineers are using artificial intelligence simulations to design quieter exhaust systems and cabin insulation without adding extra weight to vehicles. By analyzing sound waves and vibration patterns early in development, teams can optimize sheet metal thickness and internal muffler structures faster than traditional physical testing."
+      }
+    ];
+    renderNewsList();
+    selectArticle(0);
+  }
+
+  // 실시간 뉴스 가져오기 (NewsData.io)
+  async function fetchNews() {
+    const apiKey = localStorage.getItem('newsApiKey');
+    if (!apiKey) {
+      alert('우측 상단 [⚙️ API 설정]에서 NewsData.io API 키를 먼저 입력해 주세요.');
+      openSettings();
+      return;
+    }
+    const category = document.getElementById('categorySelect').value;
+    const loader = document.getElementById('newsLoading');
+    loader.classList.remove('hidden');
+
+    try {
+      const url = `https://newsdata.io/api/1/news?apikey=${apiKey}&language=en&category=${category}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (data.status !== 'success' || !data.results) {
+        throw new Error(data.results?.message || '뉴스를 가져오지 못했습니다.');
+      }
+      currentArticles = data.results.slice(0, 5).map(item => ({
+        title: item.title,
+        description: item.description || item.title,
+        content: item.content || item.description || item.title
+      }));
+      renderNewsList();
+      if (currentArticles.length > 0) selectArticle(0);
+    } catch (err) {
+      alert('뉴스 검색 오류: ' + err.message);
+    } finally {
+      loader.classList.add('hidden');
+    }
+  }
+
+  function renderNewsList() {
+    const container = document.getElementById('newsList');
+    container.innerHTML = currentArticles.map((art, idx) => `
+      <div class="news-item" id="news-item-${idx}" onclick="selectArticle(${idx})">
+        <h4>${art.title}</h4>
+        <p>${(art.description || '').slice(0, 110)}...</p>
+      </div>
+    `).join('');
+  }
+
+  function selectArticle(idx) {
+    selectedArticle = currentArticles[idx];
+    document.querySelectorAll('.news-item').forEach((el, i) => {
+      el.classList.toggle('selected', i === idx);
+    });
+    document.getElementById('selectedArticleCard').classList.remove('hidden');
+    document.getElementById('rawTitle').textContent = selectedArticle.title;
+    document.getElementById('rawDesc').textContent = selectedArticle.content || selectedArticle.description;
+  }
+
+  // Gemini AI로 쉬운 영어 변환 + 문장/단어 분석
+  async function analyzeWithAI() {
+    if (!selectedArticle) return;
+    const geminiKey = localStorage.getItem('geminiApiKey');
+
+    // Gemini 키가 없으면 내장 데모 데이터로 동작
+    if (!geminiKey) {
+      if (confirm('Gemini API 키가 설정되지 않았습니다. 샘플 분석 결과로 다음 단계를 체험해 보시겠습니까? (직접 입력하려면 취소를 누르세요)')) {
+        studyData = {
+          title: "Next-Generation Batteries for Safer Electric Cars",
+          sentences: [
+            {
+              en: "Car makers are investing heavily in new solid-state batteries.",
+              ko: "자동차 제조사들은 새로운 전고체 배터리에 막대한 투자를 하고 있습니다.",
+              note: "invest heavily in ~ : ~에 대규모로 투자하다"
+            },
+            {
+              en: "These batteries can store more energy and charge much faster than current ones.",
+              ko: "이 배터리들은 현재 배터리보다 더 많은 에너지를 저장하고 훨씬 빠르게 충전할 수 있습니다.",
+              note: "비교급 강조: much faster (훨씬 더 빠른)"
+            },
+            {
+              en: "Because they use solid materials instead of liquid, the risk of fire is much lower.",
+              ko: "액체 대신 고체 소재를 사용하기 때문에 화재 위험이 훨씬 낮습니다.",
+              note: "instead of ~ : ~ 대신에"
+            },
+            {
+              en: "Experts believe commercial production will start within a few years.",
+              ko: "전문가들은 몇 년 안에 상업 생산이 시작될 것으로 보고 있습니다.",
+              note: "commercial production : 상업 생산, 양산"
+            }
+          ],
+          vocab: [
+            { word: "accelerate", meaning: "가속화하다, 앞당기다", example: "The company plans to accelerate battery development." },
+            { word: "conventional", meaning: "기존의, 전통적인", example: "Solid-state cells outperform conventional batteries." },
+            { word: "rely on", meaning: "~에 의존하다, ~을 사용하다", example: "Modern vehicles rely on advanced sensors." },
+            { word: "compact", meaning: "소형의, 콤팩트한", example: "Engineers designed a more compact muffler structure." },
+            { word: "commercial", meaning: "상업적인, 양산용의", example: "The product is ready for commercial release." }
+          ]
+        };
+        renderAnalysis();
+        goStep(2);
+      } else {
+        openSettings();
+      }
+      return;
+    }
+
+    const loader = document.getElementById('aiLoading');
+    const btn = document.getElementById('analyzeBtn');
+    loader.classList.remove('hidden');
+    btn.disabled = true;
+
+    const prompt = `
+You are an English teacher for a Korean intermediate learner.
+Rewrite the following English news into an easy, natural, clear English news summary of 5 to 6 sentences (CEFR B1 level).
+Then analyze each sentence and extract 5 useful vocabulary words/idioms.
+
+Respond ONLY in valid JSON format with this exact schema:
+{
+  "title": "Easy English Headline",
+  "sentences": [
+    {
+      "en": "English sentence",
+      "ko": "Natural Korean translation",
+      "note": "Brief Korean grammar or key expression tip"
+    }
+  ],
+  "vocab": [
+    {
+      "word": "English word or phrase",
+      "meaning": "Korean meaning",
+      "example": "Simple English example sentence"
+    }
+  ]
+}
+
+News Title: ${selectedArticle.title}
+News Content: ${selectedArticle.content || selectedArticle.description}
+`;
+
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiKey}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: "application/json" }
+        })
+      });
+      const data = await res.json();
+      if (data.error) throw new Error(data.error.message);
+
+      const rawText = data.candidates[0].content.parts[0].text;
+      studyData = JSON.parse(rawText);
+      renderAnalysis();
+      goStep(2);
+    } catch (err) {
+      alert('AI 분석 중 오류가 발생했습니다: ' + err.message);
+    } finally {
+      loader.classList.add('hidden');
+      btn.disabled = false;
+    }
+  }
+
+  // 2단계 화면 렌더링
+  function renderAnalysis() {
+    document.getElementById('easyTitle').textContent = studyData.title;
+    const sentContainer = document.getElementById('analyzedSentences');
+    sentContainer.innerHTML = studyData.sentences.map((s, idx) => `
+      <div class="sentence-box">
+        <p class="sentence-en">${idx + 1}. ${s.en}</p>
+        <p class="sentence-ko">${s.ko}</p>
+        ${s.note ? `<div class="sentence-note">💡 ${s.note}</div>` : ''}
+        <button class="btn btn-outline btn-sm" onclick="speakText(\`${escapeStr(s.en)}\`)">🔊 발음 듣기</button>
+      </div>
+    `).join('');
+
+    const vocabContainer = document.getElementById('vocabList');
+    vocabContainer.innerHTML = studyData.vocab.map((v, idx) => `
+      <div class="vocab-item">
+        <div>
+          <div class="vocab-word">${v.word} <span style="font-weight:400; color:#334155;">- ${v.meaning}</span></div>
+          <div class="vocab-ex">"${v.example}"</div>
+        </div>
+        <div style="display:flex; gap:4px;">
+          <button class="btn btn-outline btn-sm" onclick="speakText(\`${escapeStr(v.word)}\`)">🔊</button>
+          <button class="btn btn-sm" onclick="saveSingleVocab(${idx})">+ 저장</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // 3단계 듣기 화면 렌더링
+  function renderListeningList() {
+    const blind = document.getElementById('blindModeCheck').checked;
+    const container = document.getElementById('listeningList');
+    container.innerHTML = studyData.sentences.map((s, idx) => `
+      <div class="sentence-box">
+        <p class="sentence-en">${idx + 1}. ${blind ? '••••••••••••••••••••••••••••' : s.en}</p>
+        <div class="controls-row">
+          <button class="btn btn-sm" onclick="speakText(\`${escapeStr(s.en)}\`)">🔊 문장 듣기 (${speechRate}x)</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // 4단계 말하기 화면 렌더링
+  function renderSpeakingList() {
+    const container = document.getElementById('speakingList');
+    container.innerHTML = studyData.sentences.map((s, idx) => `
+      <div class="sentence-box">
+        <p class="sentence-en">${idx + 1}. ${s.en}</p>
+        <p class="sentence-ko">${s.ko}</p>
+        <div class="controls-row">
+          <button class="btn btn-outline btn-sm" onclick="speakText(\`${escapeStr(s.en)}\`)">🔊 원어민 듣기</button>
+          <button class="btn btn-sm" id="mic-btn-${idx}" onclick="startSpeakingCheck(${idx})">🎤 따라 말하기</button>
+        </div>
+        <div id="speech-res-${idx}" class="speech-result hidden"></div>
+      </div>
+    `).join('');
+  }
+
+  // TTS 음성 재생
+  function setRate(rate) {
+    speechRate = rate;
+    document.querySelectorAll('.speed-btn').forEach(btn => {
+      const isMatch = parseFloat(btn.dataset.rate) === rate;
+      btn.classList.toggle('btn-outline', !isMatch);
+    });
+    renderListeningList();
+  }
+
+  function speakText(text, onEndCallback) {
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'en-US';
+    utter.rate = speechRate;
+    if (onEndCallback) utter.onend = onEndCallback;
+    window.speechSynthesis.speak(utter);
+  }
+
+  function playAllSentences() {
+    if (!studyData) return;
+    isPlayingAll = true;
+    let idx = 0;
+    function next() {
+      if (!isPlayingAll || idx >= studyData.sentences.length) {
+        isPlayingAll = false;
+        return;
+      }
+      speakText(studyData.sentences[idx].en, () => {
+        idx++;
+        setTimeout(next, 400);
+      });
+    }
+    next();
+  }
+
+  function stopSpeech() {
+    isPlayingAll = false;
+    window.speechSynthesis.cancel();
+  }
+
+  // STT 음성 인식 비교 (안드로이드 Chrome 지원)
+  function startSpeakingCheck(idx) {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      alert('현재 브라우저에서는 음성 인식을 지원하지 않습니다. 안드로이드 Chrome 브라우저로 열어주세요.');
+      return;
+    }
+
+    stopSpeech();
+    const btn = document.getElementById(`mic-btn-${idx}`);
+    const resBox = document.getElementById(`speech-res-${idx}`);
+    const targetText = studyData.sentences[idx].en;
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'en-US';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    btn.textContent = '🔴 듣는 중... 말씀하세요';
+    btn.classList.add('btn-danger');
+
+    recognition.onresult = (event) => {
+      const spoken = event.results[0][0].transcript;
+      const score = calculateSimilarity(targetText, spoken);
+      resBox.classList.remove('hidden');
+      resBox.innerHTML = `
+        <div><strong>인식된 내 발음:</strong> "${spoken}"</div>
+        <div style="margin-top:4px;"><strong>문장 일치도:</strong> <span class="badge">${score}%</span></div>
+      `;
+    };
+
+    recognition.onerror = (event) => {
+      alert('음성 인식 오류: ' + event.error + ' (마이크 권한이 허용되어 있는지 확인해 주세요)');
+    };
+
+    recognition.onend = () => {
+      btn.textContent = '🎤 다시 말하기';
+      btn.classList.remove('btn-danger');
+    };
+
+    recognition.start();
+  }
+
+  // 단어 일치율 계산
+  function calculateSimilarity(target, spoken) {
+    const clean = str => str.toLowerCase().replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter(Boolean);
+    const tWords = clean(target);
+    const sWords = clean(spoken);
+    if (tWords.length === 0) return 0;
+    let matches = 0;
+    tWords.forEach(w => { if (sWords.includes(w)) matches++; });
+    return Math.round((matches / tWords.length) * 100);
+  }
+
+  // 단어장 저장 기능
+  function getSavedVocab() {
+    return JSON.parse(localStorage.getItem('myVocabList') || '[]');
+  }
+  function saveSingleVocab(idx) {
+    const item = studyData.vocab[idx];
+    const list = getSavedVocab();
+    if (!list.some(v => v.word.toLowerCase() === item.word.toLowerCase())) {
+      list.unshift(item);
+      localStorage.setItem('myVocabList', JSON.stringify(list));
+      updateSavedVocabCount();
+      alert(`'${item.word}' 단어가 저장되었습니다.`);
+    } else {
+      alert('이미 단어장에 저장된 단어입니다.');
+    }
+  }
+  function saveAllVocab() {
+    const list = getSavedVocab();
+    let added = 0;
+    studyData.vocab.forEach(item => {
+      if (!list.some(v => v.word.toLowerCase() === item.word.toLowerCase())) {
+        list.unshift(item);
+        added++;
+      }
+    });
+    localStorage.setItem('myVocabList', JSON.stringify(list));
+    updateSavedVocabCount();
+    alert(`${added}개의 새 단어가 단어장에 추가되었습니다.`);
+  }
+  function updateSavedVocabCount() {
+    document.getElementById('savedCount').textContent = getSavedVocab().length;
+  }
+  function openVocabModal() {
+    const list = getSavedVocab();
+    const container = document.getElementById('savedVocabContainer');
+    if (list.length === 0) {
+      container.innerHTML = '<p style="color:var(--muted); font-size:0.9rem;">아직 저장된 단어가 없습니다.</p>';
+    } else {
+      container.innerHTML = list.map((v, idx) => `
+        <div class="vocab-item">
+          <div>
+            <div class="vocab-word">${v.word} - <span style="font-weight:400; color:#334155;">${v.meaning}</span></div>
+            <div class="vocab-ex">${v.example}</div>
+          </div>
+          <div style="display:flex; gap:4px;">
+            <button class="btn btn-outline btn-sm" onclick="speakText(\`${escapeStr(v.word)}\`)">🔊</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteVocab(${idx})">삭제</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    document.getElementById('vocabModal').classList.remove('hidden');
+  }
+  function closeVocabModal() { document.getElementById('vocabModal').classList.add('hidden'); }
+  function deleteVocab(idx) {
+    const list = getSavedVocab();
+    list.splice(idx, 1);
+    localStorage.setItem('myVocabList', JSON.stringify(list));
+    updateSavedVocabCount();
+    openVocabModal();
+  }
+
+  function escapeStr(str) {
+    return str.replace(/`/g, "\\`").replace(/"/g, "&quot;");
+  }
+</script>
+</body>
+</html>
